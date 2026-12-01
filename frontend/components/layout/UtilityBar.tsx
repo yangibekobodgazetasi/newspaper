@@ -16,8 +16,8 @@ interface UtilityBarProps {
 }
 
 export default function UtilityBar({
-  quote = "Vorislik faqat faxrlanish emas, vorislik bu ulkan mas'uliyat hamdir!",
-  quoteAuthor = 'Shavkat Mirziyoyev',
+  quote = 'Yangi O‘zbekistonda el aziz, inson qadri aziz!',
+  quoteAuthor,
 }: UtilityBarProps) {
   const t = useTranslations('utilityBar');
 
@@ -27,7 +27,7 @@ export default function UtilityBar({
         <span className={styles.institution}>{t('institution')}</span>
         {quote && (
           <p className={styles.quote}>
-            &ldquo;{quote}&rdquo; — {quoteAuthor}
+            &ldquo;{quote}&rdquo;{quoteAuthor && <> — {quoteAuthor}</>}
           </p>
         )}
         <div className={styles.social}>
