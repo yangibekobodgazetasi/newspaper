@@ -20,7 +20,20 @@ jobs:
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           install -d -m 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          if [ -z "$SSH_KEY" ]; then
+            echo "::error::GAZETA secret bo'sh yoki topilmadi"; exit 1
+          fi
+          # Brauzerdan nusxalashda qo'shilib qoladigan \r va qator boshi/oxiridagi bo'sh joylarni tozalaymiz
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' > ~/.ssh/deploy_key
+          # Secret base64 ko'rinishida saqlangan bo'lsa (base64 -w0 ~/gazeta_deploy), ochamiz
+          if ! grep -q 'BEGIN .*PRIVATE KEY' ~/.ssh/deploy_key; then
+            tr -d '\n ' < ~/.ssh/deploy_key | base64 -d > ~/.ssh/deploy_key.dec 2>/dev/null && mv ~/.ssh/deploy_key.dec ~/.ssh/deploy_key || true
+          fi
           chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          grep -q 'BEGIN .*PRIVATE KEY' ~/.ssh/deploy_key \
+            || { echo "::error::GAZETA ichida private kalit yo'q (BEGIN ... PRIVATE KEY qatori topilmadi). Public kalit qo'yilgan bo'lishi mumkin."; exit 1; }
+          echo "Kalit qatorlari soni: $(wc -l < ~/.ssh/deploy_key)"
+          ssh-keygen -l -f ~/.ssh/deploy_key \
+            || { echo "::error::GAZETA ichidagi kalit o'qilmadi: to'liq nusxalanmagan yoki parolli."; exit 1; }
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 ubuntu@176.96.243.47
