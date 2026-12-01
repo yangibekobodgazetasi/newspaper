@@ -17,7 +17,7 @@ interface UtilityBarProps {
 
 export default function UtilityBar({
   quote = 'Yangi O‘zbekistonda el aziz, inson qadri aziz!',
-  quoteAuthor,
+  quoteAuthor = 'Shavkat Mirziyoyev',
 }: UtilityBarProps) {
   const t = useTranslations('utilityBar');
 
