@@ -82,7 +82,11 @@
   color: v.$steel;
   line-height: 1.7;
   white-space: nowrap;
-  flex-shrink: 0;
+  // Brend va qidiruv orasidagi bo'sh joyni egallab, matn o'sha oraliqning
+  // o'rtasida turadi.
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
 
   @include m.below(1200px) { display: none; }
 }
