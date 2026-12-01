@@ -2,11 +2,6 @@ import UtilityBar from './UtilityBar';
 import Masthead from './Masthead';
 import Nav from './Nav';
 
-interface HeaderProps {
-  /** Oxirgi son qatori — RootLayout bazadan olib uzatadi. */
-  issueLine?: string;
-}
-
 /**
  * Header barcha sahifalarda bir xil — RootLayout ichida bir marta chaqiriladi.
  *
@@ -17,12 +12,12 @@ interface HeaderProps {
  * ya'ni sticky CSS'i bor edi, lekin hech qachon ishlamasdi.
  * `<nav>` HTML'da body'ning bevosita bolasi sifatida to'liq valid landmark.
  */
-export default function Header(props: HeaderProps) {
+export default function Header() {
   return (
     <>
       <header>
         <UtilityBar />
-        <Masthead {...props} />
+        <Masthead />
       </header>
       <Nav />
     </>

@@ -7,11 +7,6 @@ import { routing } from '@/i18n/routing';
 import { Link, useRouter, usePathname } from '@/i18n/navigation';
 import styles from './Masthead.module.scss';
 
-interface MastheadProps {
-  /** Oxirgi son haqidagi qator, masalan "№25 (8043) · 30-iyun, 2026". Son bo'lmasa ko'rsatilmaydi. */
-  issueLine?: string;
-}
-
 const LOCALE_LABELS: Record<string, string> = {
   uz: "O'zb",
   ru: 'Рус',
@@ -26,7 +21,7 @@ const LOCALE_LABELS: Record<string, string> = {
 // ro'yxat sahifasiga o'tish.
 const NEWS_DETAIL_PATTERN = /^\/yangiliklar\/([^/]+)\/[^/]+$/;
 
-export default function Masthead({ issueLine }: MastheadProps) {
+export default function Masthead() {
   const t = useTranslations('masthead');
   const activeLocale = useLocale();
   const pathname = usePathname();
@@ -75,12 +70,7 @@ export default function Masthead({ issueLine }: MastheadProps) {
         </Link>
 
         <div className={styles.meta}>
-          {/* Son ma'lumoti bazadan keladi (bkl. RootLayout). Hali birorta son
-              qo'shilmagan bo'lsa qator umuman ko'rsatilmaydi — o'ylab topilgan
-              raqam/sana chiqarilmaydi. */}
-          {issueLine && <div className={styles.issue}>{issueLine}</div>}
           <div>{t('sinceYear')}</div>
-          <div>{t('weeklySchedule')}</div>
         </div>
 
         <div className={styles.actions}>

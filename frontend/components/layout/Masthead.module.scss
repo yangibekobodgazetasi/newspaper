@@ -87,12 +87,6 @@
   @include m.below(1200px) { display: none; }
 }
 
-.issue {
-  color: v.$river-deep;
-  font-weight: 700;
-  font-size: 13px;
-}
-
 .actions {
   display: flex;
   align-items: center;

@@ -5,8 +5,6 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { SITE_NAME, getSiteUrl } from '@/lib/seo';
-import { getSortedIssues } from '@/lib/issues';
-import { formatLocalizedDate } from '@/lib/date';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import VisitTracker from '@/components/analytics/VisitTracker';
@@ -77,21 +75,12 @@ export default async function RootLayout(props: RootLayoutProps) {
 
   const messages = await getMessages();
 
-  // Header'dagi son ma'lumoti avval kodga yozib qo'yilgan edi ("№25 (8043) · 2026-yil
-  // 30-iyun") — ya'ni yangi son qo'shilsa ham o'zgarmasdi va /ru, /en sahifalarida
-  // o'zbekcha sana chiqardi. Endi bazadagi eng oxirgi sondan olinadi va til bo'yicha
-  // formatlanadi. Ro'yxat bo'sh bo'lsa qator umuman chiqmaydi.
-  const [latestIssue] = await getSortedIssues(1);
-  const issueLine = latestIssue
-    ? `№${latestIssue.number} (${latestIssue.id}) · ${formatLocalizedDate(latestIssue.date, locale)}`
-    : undefined;
-
   return (
     <html lang={locale}>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <VisitTracker />
-          <Header issueLine={issueLine} />
+          <Header />
           {children}
           <Footer />
         </NextIntlClientProvider>
