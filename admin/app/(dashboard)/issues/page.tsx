@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Pencil, Trash2, Download, AlertTriangle } from 'lucide-react';
+import { Plus, Pencil, Trash2, Download, AlertTriangle, ChevronDown } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
 import { resolveBackendUrl } from '@/lib/media';
@@ -14,6 +14,7 @@ import DataTable from '@/components/ui/DataTable';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Spinner from '@/components/ui/Spinner';
 import RequirePermission from '@/components/layout/RequirePermission';
+import styles from './page.module.scss';
 
 export default function IssuesListPage() {
   return (
@@ -29,9 +30,27 @@ function IssuesListPageInner() {
   const [toDelete, setToDelete] = useState<Issue | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Backend bir sahifada ko'pi bilan 50 ta son qaytaradi — yillar bo'yicha to'liq
+  // guruhlash uchun barcha sahifalar ketma-ket yuklanadi.
   const load = () => {
-    api.get<Paginated<Issue>>('/admin/issues?pageSize=50').then((data) => setItems(data.items));
+    (async () => {
+      const all: Issue[] = [];
+      for (let page = 1; ; page++) {
+        const data = await api.get<Paginated<Issue>>(`/admin/issues?page=${page}&pageSize=50`);
+        all.push(...data.items);
+        if (data.items.length === 0 || all.length >= data.total) break;
+      }
+      setItems(all);
+    })();
   };
+
+  // Har bir yil alohida bo'lim; joriy yil va 2025-yil bo'sh bo'lsa ham ko'rinadi.
+  const byYear = (items ?? []).reduce<Record<string, Issue[]>>((acc, issue) => {
+    (acc[issue.date.slice(0, 4)] ||= []).push(issue);
+    return acc;
+  }, {});
+  for (const year of [String(new Date().getFullYear()), '2025']) byYear[year] ||= [];
+  const years = Object.keys(byYear).sort((a, b) => (a < b ? 1 : -1));
 
   useEffect(load, []);
 
@@ -59,9 +78,17 @@ function IssuesListPageInner() {
       {!items ? (
         <Spinner />
       ) : (
+        years.map((year, idx) => (
+          <details key={year} className={styles.yearBlock} open={idx === 0}>
+            <summary className={styles.yearSummary}>
+              <ChevronDown size={18} className={styles.chevron} />
+              <h2 className={styles.year}>{year}-yil</h2>
+              <span className={styles.count}>{byYear[year].length} ta son</span>
+            </summary>
         <DataTable
           keyField="id"
-          rows={items}
+          emptyText="Bu yil uchun sonlar hali qo'shilmagan"
+          rows={byYear[year]}
           columns={[
             { header: 'Raqam', render: (i) => `№${i.number} (${i.id})` },
             { header: 'Sana', render: (i) => i.date },
@@ -96,6 +123,8 @@ function IssuesListPageInner() {
             },
           ]}
         />
+          </details>
+        ))
       )}
 
       <ConfirmDialog

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import IssueCard from '@/components/cards/IssueCard';
-import { getSortedIssues } from '@/lib/issues';
+import { getAllIssues } from '@/lib/issues';
 import { buildMetadata } from '@/lib/seo';
 import type { Issue } from '@/types';
 import styles from './page.module.scss';
@@ -30,13 +30,16 @@ export default async function IssuesArchivePage(props: IssuesArchivePageProps) {
   } = params;
 
   const t = await getTranslations({ locale });
-  const issues = await getSortedIssues();
+  const issues = await getAllIssues();
 
   const byYear = issues.reduce<Record<string, Issue[]>>((acc, issue) => {
     const year = issue.date.slice(0, 4);
     (acc[year] ||= []).push(issue);
     return acc;
   }, {});
+
+  // Joriy yil va 2025-yil sonlar hali qo'shilmagan bo'lsa ham doim ko'rinadi.
+  for (const year of [String(new Date().getFullYear()), '2025']) byYear[year] ||= [];
 
   return (
     <main className={styles.main}>
@@ -49,14 +52,22 @@ export default async function IssuesArchivePage(props: IssuesArchivePageProps) {
       {Object.entries(byYear)
         .sort(([a], [b]) => (a < b ? 1 : -1))
         .map(([year, yearIssues]) => (
-          <section key={year} className={styles.yearBlock}>
-            <h2 className={styles.year}>{t('issues.yearHeading', { year })}</h2>
-            <div className={styles.grid}>
-              {yearIssues.map((issue) => (
-                <IssueCard key={issue.id} issue={issue} compact />
-              ))}
-            </div>
-          </section>
+          <details key={year} className={styles.yearBlock}>
+            <summary className={styles.yearSummary}>
+              <h2 className={styles.year}>{t('issues.yearHeading', { year })}</h2>
+              <span className={styles.yearCount}>{t('issues.yearCount', { count: yearIssues.length })}</span>
+              <span className={styles.chevron} aria-hidden="true" />
+            </summary>
+            {yearIssues.length > 0 ? (
+              <div className={styles.grid}>
+                {yearIssues.map((issue) => (
+                  <IssueCard key={issue.id} issue={issue} compact />
+                ))}
+              </div>
+            ) : (
+              <p className={styles.empty}>{t('issues.yearEmpty')}</p>
+            )}
+          </details>
         ))}
     </main>
   );

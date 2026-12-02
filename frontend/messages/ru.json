@@ -129,9 +129,11 @@
   },
   "issues": {
     "archiveTitle": "Архив номеров",
-    "archiveLead": "Все номера, изданные с 1931 года. Каждый номер можно скачать в формате PDF.",
+    "archiveLead": "Наши газеты можно скачать в формате PDF.",
     "archiveSubtitle": "Все номера с 1931 года по сегодняшний день — в формате PDF",
     "yearHeading": "{year} год",
+    "yearCount": "{count, plural, one {# номер} few {# номера} many {# номеров} other {# номера}}",
+    "yearEmpty": "Номера за этот год пока не добавлены.",
     "latestEyebrow": "Свежий номер",
     "newBadge": "Новый",
     "download": "Скачать номер",

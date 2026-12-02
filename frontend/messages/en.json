@@ -129,9 +129,11 @@
   },
   "issues": {
     "archiveTitle": "Issue Archive",
-    "archiveLead": "All issues published since 1931. Every issue is available as a PDF download.",
+    "archiveLead": "Download our newspapers in PDF format.",
     "archiveSubtitle": "All issues from 1931 to today — in PDF format",
     "yearHeading": "{year}",
+    "yearCount": "{count, plural, one {# issue} other {# issues}}",
+    "yearEmpty": "No issues have been added for this year yet.",
     "latestEyebrow": "Latest Issue",
     "newBadge": "New",
     "download": "Download issue",

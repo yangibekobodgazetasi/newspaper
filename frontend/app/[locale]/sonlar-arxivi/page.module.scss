@@ -19,18 +19,69 @@
 }
 
 .yearBlock {
-  margin-bottom: v.$space-10;
+  margin-bottom: v.$space-6;
+
+  &[open] .chevron {
+    transform: rotate(-135deg) translate(-2px, -2px);
+  }
+}
+
+// Yil sarlavhasi — "Sonlar arxivi" bilan bir xil o'lchamda; bosilganda shu
+// yilning sonlari pastga ochiladi. Ostidagi ingichka chiziq sarlavha rangida.
+.yearSummary {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  padding-bottom: v.$space-3;
+  border-bottom: 1px solid v.$title-blue;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover .year,
+  &:hover .chevron {
+    color: v.$accent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid v.$accent;
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
 }
 
 .year {
+  font-size: 30px;
+  transition: color .15s ease;
+}
+
+.yearCount {
   font-family: v.$font-mono;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: v.$river;
-  margin-bottom: v.$space-5;
-  padding-bottom: v.$space-2;
-  border-bottom: 1px solid v.$line;
+  font-size: 12px;
+  color: v.$steel;
+  letter-spacing: .04em;
+  margin-left: auto;
+}
+
+.chevron {
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  color: v.$title-blue;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform .2s ease, color .15s ease;
+}
+
+.empty {
+  color: v.$steel;
+  font-size: 14px;
+  padding: v.$space-5 0 v.$space-2;
 }
 
 .grid {

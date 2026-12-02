@@ -129,9 +129,11 @@
   },
   "issues": {
     "archiveTitle": "Sonlar arxivi",
-    "archiveLead": "1931-yildan buyon chop etilgan barcha sonlar. Har bir son PDF formatida yuklab olinadi.",
+    "archiveLead": "Gazetalarimizni PDF formatida yuklab olishingiz mumkin.",
     "archiveSubtitle": "1931-yildan bugungi kungacha barcha sonlar — PDF formatda",
     "yearHeading": "{year}-yil",
+    "yearCount": "{count} ta son",
+    "yearEmpty": "Bu yil uchun sonlar hali qo'shilmagan.",
     "latestEyebrow": "So'nggi son",
     "newBadge": "Yangi",
     "download": "Sonni yuklab olish",
