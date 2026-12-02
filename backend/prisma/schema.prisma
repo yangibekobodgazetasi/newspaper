@@ -177,7 +177,10 @@ model StaticContentTranslation {
 // ---- Sonlar arxivi ----
 model Issue {
   id         String   @id // gazeta buyurtma raqami, masalan "8043"
-  number     Int      @unique
+  // Tartib raqami har yili 1 dan qayta boshlanadi, shuning uchun u faqat O'SHA YIL
+  // ichida takrorlanmasligi kerak (bu tekshiruv admin/issues.routes.ts da).
+  // Global `@unique` bo'lganda 2025-yilgi 25-son 2026-yilgi 25-son bilan to'qnashardi.
+  number     Int
   date       DateTime
   pages      Int
   fileSize   String

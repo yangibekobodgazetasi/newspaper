@@ -28,6 +28,25 @@ const issueSchema = z.object({
   coverImage: z.string().nullable().optional(),
 });
 
+/**
+ * Tartib raqami har yili 1 dan qayta boshlanadi — u faqat sonning O'Z YILI ichida
+ * takrorlanmasligi kerak. Sana 'YYYY-MM-DD' ko'rinishida UTC yarim tunda saqlanadi,
+ * shuning uchun yil chegarasi ham UTC bo'yicha olinadi.
+ */
+async function assertNumberFreeInYear(number: number, date: Date, excludeId?: string) {
+  const year = date.getUTCFullYear();
+  const clash = await prisma.issue.findFirst({
+    where: {
+      number,
+      date: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) },
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+    },
+  });
+  if (clash) {
+    throw new ApiError(409, `${year}-yilda ${number}-son allaqachon mavjud (buyurtma raqami: ${clash.id})`);
+  }
+}
+
 // GET /api/admin/issues/pdf-spec — admin panel frontend validatsiyasi uchun chegaralar.
 // Bitta manba (types/fileSpecs.ts) — frontend va backend hech qachon ajralib qolmaydi.
 router.get('/pdf-spec', (req, res) => {
@@ -99,7 +118,12 @@ router.post(
   '/',
   asyncHandler(async (req, res) => {
     const data = issueSchema.parse(req.body);
-    const issue = await prisma.issue.create({ data: { ...data, date: new Date(data.date) } });
+    const date = new Date(data.date);
+    if (await prisma.issue.findUnique({ where: { id: data.id } })) {
+      throw new ApiError(409, `Buyurtma raqami ${data.id} bo'lgan son allaqachon mavjud`);
+    }
+    await assertNumberFreeInYear(data.number, date);
+    const issue = await prisma.issue.create({ data: { ...data, date } });
     res.status(201).json(serializeIssue(issue));
   })
 );
@@ -115,6 +139,14 @@ router.put(
 
     const existing = await prisma.issue.findUnique({ where: { id: req.params.id } });
     if (!existing) throw new NotFoundError('Son topilmadi');
+
+    if (data.number !== undefined || data.date !== undefined) {
+      await assertNumberFreeInYear(
+        data.number ?? existing.number,
+        data.date ? new Date(data.date) : existing.date,
+        req.params.id
+      );
+    }
 
     const issue = await prisma.issue.update({
       where: { id: req.params.id },
