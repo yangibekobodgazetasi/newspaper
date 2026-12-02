@@ -12,6 +12,43 @@
   background: linear-gradient(150deg, v.$paper-dim, v.$accent-light);
   border: 1px solid v.$line;
   margin-bottom: v.$space-6;
+  overflow: hidden;
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  // Telefonda 16:8 juda past bo'lib qoladi — xaritani qulay ko'rish uchun balandroq.
+  @media (max-width: 600px) {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+// Xarita ostidagi havolalar — ro'yxatdan oldin; `.map` ning pastki bo'shlig'ini
+// shu blok o'z zimmasiga oladi.
+.map:has(+ .mapLinks) {
+  margin-bottom: v.$space-3;
+}
+
+.mapLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$space-4;
+  margin-bottom: v.$space-6;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: v.$river;
+
+    &:hover { text-decoration: underline; }
+  }
 }
 
 .list {
