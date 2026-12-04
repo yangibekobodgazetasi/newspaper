@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import SurveyWidget from '@/components/services/SurveyWidget';
 import { getSurvey } from '@/lib/services';
 import { buildMetadata } from '@/lib/seo';
@@ -22,7 +22,8 @@ export async function generateMetadata(props: SurveyPageProps): Promise<Metadata
 
 export default async function SurveyPage() {
   const t = await getTranslations();
-  const survey = await getSurvey();
+  const locale = await getLocale();
+  const survey = await getSurvey(locale);
   return (
     <div>
       <h1 className={styles.title}>{t('nav.servicesSurvey')}</h1>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import NewTopicForm from '@/components/services/NewTopicForm';
 import ForumTopicItem from '@/components/services/ForumTopicItem';
 import { getForumTopics } from '@/lib/services';
@@ -23,7 +23,8 @@ export async function generateMetadata(props: ForumPageProps): Promise<Metadata>
 
 export default async function ForumPage() {
   const t = await getTranslations();
-  const topics = await getForumTopics();
+  const locale = await getLocale();
+  const topics = await getForumTopics(20, locale);
   return (
     <div>
       <h1 className={styles.title}>{t('nav.servicesForum')}</h1>

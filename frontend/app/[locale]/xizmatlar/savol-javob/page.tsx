@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import NewQuestionForm from '@/components/services/NewQuestionForm';
 import QuestionItem from '@/components/services/QuestionItem';
 import { getQuestions } from '@/lib/services';
@@ -23,7 +23,8 @@ export async function generateMetadata(props: QAPageProps): Promise<Metadata> {
 
 export default async function QAPage() {
   const t = await getTranslations();
-  const questions = await getQuestions();
+  const locale = await getLocale();
+  const questions = await getQuestions(20, locale);
   return (
     <div>
       <h1 className={styles.title}>{t('nav.servicesQa')}</h1>

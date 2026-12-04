@@ -15,8 +15,8 @@ export const SERVICE_PAGES = [
 ] as const;
 
 /** GET /api/services/sorov */
-export async function getSurvey(): Promise<Survey> {
-  return apiFetch<Survey>('/services/sorov', { revalidate: 0 });
+export async function getSurvey(locale?: string): Promise<Survey> {
+  return apiFetch<Survey>('/services/sorov', { revalidate: 0, uzScript: locale === 'uz' });
 }
 
 /** POST /api/services/sorov/:id/vote */
@@ -25,8 +25,8 @@ export async function voteSurvey(surveyId: string, optionId: string): Promise<{ 
 }
 
 /** GET /api/services/forum */
-export async function getForumTopics(pageSize = 20): Promise<ForumTopic[]> {
-  const data = await apiFetch<Paginated<ForumTopic>>(`/services/forum?pageSize=${pageSize}`, { revalidate: 60 });
+export async function getForumTopics(pageSize = 20, locale?: string): Promise<ForumTopic[]> {
+  const data = await apiFetch<Paginated<ForumTopic>>(`/services/forum?pageSize=${pageSize}`, { revalidate: 60, uzScript: locale === 'uz' });
   return data.items;
 }
 
@@ -41,8 +41,8 @@ export async function createForumTopic(payload: {
 }
 
 /** GET /api/services/savol-javob */
-export async function getQuestions(pageSize = 20): Promise<QuestionAnswer[]> {
-  const data = await apiFetch<Paginated<QuestionAnswer>>(`/services/savol-javob?pageSize=${pageSize}`, { revalidate: 60 });
+export async function getQuestions(pageSize = 20, locale?: string): Promise<QuestionAnswer[]> {
+  const data = await apiFetch<Paginated<QuestionAnswer>>(`/services/savol-javob?pageSize=${pageSize}`, { revalidate: 60, uzScript: locale === 'uz' });
   return data.items;
 }
 

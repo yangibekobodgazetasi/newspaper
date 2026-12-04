@@ -56,7 +56,7 @@ export default async function NewsCategoryPage(props: PageProps) {
       <h2 className="sr-only">{tA11y('newsList')}</h2>
 
       {slug === 'media-galereya' ? (
-        <MediaGalleryList />
+        <MediaGalleryList locale={locale} />
       ) : slug === 'elonlar' ? (
         <AnnouncementList slug={slug} locale={locale} />
       ) : (
@@ -98,8 +98,8 @@ async function AnnouncementList({ slug, locale }: { slug: NewsCategorySlug; loca
   );
 }
 
-async function MediaGalleryList() {
-  const mediaItems = await getMediaItems();
+async function MediaGalleryList({ locale }: { locale: string }) {
+  const mediaItems = await getMediaItems(24, locale);
 
   if (mediaItems.length === 0) {
     return <EmptyState />;

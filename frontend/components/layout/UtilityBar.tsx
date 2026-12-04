@@ -1,4 +1,5 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { toNewUzAlphabet } from '@/lib/uzAlphabet';
 import { Send } from 'lucide-react';
 import { Facebook, Instagram, Youtube } from './SocialIcons';
 import styles from './UtilityBar.module.scss';
@@ -20,6 +21,12 @@ export default function UtilityBar({
   quoteAuthor = 'Shavkat Mirziyoyev',
 }: UtilityBarProps) {
   const t = useTranslations('utilityBar');
+  // Iqtibos asl o'zbekcha holida barcha tillarda chiqadi; o'zbekcha sahifada — yangi alifboda.
+  const isUz = useLocale() === 'uz';
+  if (isUz) {
+    quote = toNewUzAlphabet(quote);
+    quoteAuthor = toNewUzAlphabet(quoteAuthor);
+  }
 
   return (
     <div className={styles.bar}>

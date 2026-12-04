@@ -8,7 +8,7 @@ import { Link, useRouter, usePathname } from '@/i18n/navigation';
 import styles from './Masthead.module.scss';
 
 const LOCALE_LABELS: Record<string, string> = {
-  uz: "O'zb",
+  uz: 'Özb',
   ru: 'Рус',
   en: 'Eng',
 };

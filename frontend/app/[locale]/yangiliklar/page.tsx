@@ -37,7 +37,7 @@ export default async function NewsIndexPage(props: NewsIndexPageProps) {
 
   const [pages, mediaItems] = await Promise.all([
     Promise.all(nonGallery.map((c) => getNewsCategoryPage(c.slug, 24, locale))),
-    getMediaItems(),
+    getMediaItems(24, locale),
   ]);
 
   const counts = new Map(nonGallery.map((c, i) => [c.slug, pages[i].total]));

@@ -21,3 +21,9 @@ Ulanishi: `styles/_fonts.scss` dagi @font-face bloklari va
 
 Faqat kirill diapazonlari saqlangan (`unicode-range` bilan cheklangan),
 shuning uchun sof lotin sahifalarda bu fayllar yuklanmaydi.
+
+
+LATIN-EXT (2026-12-05)
+----------------------
+Tinos-latin-ext-400/700.woff2 — yangi o'zbek alifbosidagi ş, ğ uchun
+(Liberation Serif fayllarida ular yo'q). Manba: fonts.gstatic.com/s/tinos/v26.

@@ -1,4 +1,5 @@
 import { apiFetch, ApiError } from './api';
+import { fromNewUzAlphabet } from './uzAlphabet';
 import type { NewsItem, MediaItem, NewsCategorySlug } from '@/types';
 import type { Paginated } from './types';
 
@@ -50,8 +51,8 @@ export async function getNewsBySlug(category: NewsCategorySlug, slug: string, lo
 }
 
 /** GET /api/news/media-galereya — media galereya hozircha tarjima qilinmaydi, `lang` uzatilmaydi */
-export async function getMediaItems(pageSize = 24): Promise<MediaItem[]> {
-  const data = await apiFetch<Paginated<MediaItem>>(`/news/media-galereya?pageSize=${pageSize}`);
+export async function getMediaItems(pageSize = 24, locale?: string): Promise<MediaItem[]> {
+  const data = await apiFetch<Paginated<MediaItem>>(`/news/media-galereya?pageSize=${pageSize}`, { uzScript: locale === 'uz' });
   return data.items;
 }
 
@@ -86,7 +87,8 @@ export async function searchNews(query: string, pageSize = 24, locale?: string):
   const q = query.trim();
   if (q.length < 2) return { items: [], page: 1, pageSize, total: 0 };
 
-  const params = new URLSearchParams({ q, pageSize: String(pageSize) });
+  // Bazadagi matnlar eski yozuvda — yangi alifboda kiritilgan so'rov qaytarib o'giriladi.
+  const params = new URLSearchParams({ q: fromNewUzAlphabet(q), pageSize: String(pageSize) });
   return apiFetch<Paginated<NewsItem>>(`/news/search?${params.toString()}`, { locale, revalidate: 0 });
 }
 
