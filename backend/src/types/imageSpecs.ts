@@ -45,7 +45,7 @@ export const IMAGE_SPECS: Record<MediaKind, ImageSpec> = {
     width2x: 3200,
     height2x: 1800,
     minWidth: 930, // masalan 930x500 kabi kichikroq, lekin sifatli fotolar ham qabul qilinadi
-    maxFileSizeMb: 3,
+    maxFileSizeMb: 10,
     allowedFormats: ['jpeg', 'png', 'webp'],
   },
   NEWS_COVER: {

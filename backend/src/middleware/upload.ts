@@ -6,7 +6,7 @@ import { ApiError } from './errorHandler';
 // Xotirada saqlaymiz — diskka yozishdan oldin sharp bilan o'lcham/format tekshiruvidan o'tkazamiz
 export const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB — aniq chegara validateImage.ts ichida kind bo'yicha tekshiriladi
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB (eng kattasi — hero banner) — aniq chegara validateImage.ts ichida kind bo'yicha tekshiriladi
 });
 
 /**
