@@ -6,6 +6,7 @@ import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import SectionHead from '@/components/ui/SectionHead';
 import Button from '@/components/ui/Button';
 import NewsCard from '@/components/news/NewsCard';
+import { formatIssueNumber } from '@/lib/issueNumber';
 import { getSortedIssues, getIssueById, getArticlesForIssue, formatNewsDate } from '@/lib/issues';
 import { resolveImageUrl, resolveUploadUrl } from '@/lib/api';
 import { buildMetadata } from '@/lib/seo';
@@ -28,7 +29,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   return buildMetadata({
     locale: params.locale,
     path: `/sonlar-arxivi/${issue.id}`,
-    title: `№${issue.number} (${issue.id})`,
+    title: `№${formatIssueNumber(issue)} (${issue.id})`,
     description: t('issues.pagesAndSize', { pages: issue.pages, fileSize: issue.fileSize }),
     image: resolveImageUrl(issue.coverImage),
   });
@@ -46,7 +47,7 @@ export default async function IssueDetailPage(props: PageProps) {
 
   return (
     <main className={styles.main}>
-      <Breadcrumbs items={[{ label: t('nav.issues'), href: '/sonlar-arxivi' }, { label: `№${issue!.number} (${issue!.id})` }]} />
+      <Breadcrumbs items={[{ label: t('nav.issues'), href: '/sonlar-arxivi' }, { label: `№${formatIssueNumber(issue!)} (${issue!.id})` }]} />
 
       <div className={styles.layout}>
         <div
@@ -54,7 +55,7 @@ export default async function IssueDetailPage(props: PageProps) {
           style={cover ? { backgroundImage: `url(${cover})` } : undefined}
         />
         <div>
-          <h1 className={styles.title}>№{issue!.number} ({issue!.id})</h1>
+          <h1 className={styles.title}>№{formatIssueNumber(issue!)} ({issue!.id})</h1>
           <p className={styles.date}>{formatNewsDate(issue!.date)}</p>
           <p className={styles.specs}>{t('issues.pagesAndSize', { pages: issue!.pages, fileSize: issue!.fileSize })}</p>
           {/* PDF — statik fayl, ilova sahifasi emas: locale prefiksi qo'shilmasligi kerak.

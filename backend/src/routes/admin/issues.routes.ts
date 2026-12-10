@@ -18,6 +18,8 @@ router.use(authGuard, requirePermission({ read: 'issues:view', write: 'issues:ma
 const issueSchema = z.object({
   id: z.string().min(1),
   number: z.number().int().positive(),
+  // Qo'shma son (43-44) — oxirgi raqam. `null` yuborilsa oddiy songa qaytariladi.
+  numberEnd: z.number().int().positive().nullable().optional(),
   date: z.string(),
   pages: z.number().int().positive(),
   fileSize: z.string(),
@@ -28,22 +30,36 @@ const issueSchema = z.object({
   coverImage: z.string().nullable().optional(),
 });
 
+const formatNumber = (start: number, end: number | null) => (end ? `${start}-${end}` : `${start}`);
+
 /**
  * Tartib raqami har yili 1 dan qayta boshlanadi — u faqat sonning O'Z YILI ichida
- * takrorlanmasligi kerak. Sana 'YYYY-MM-DD' ko'rinishida UTC yarim tunda saqlanadi,
- * shuning uchun yil chegarasi ham UTC bo'yicha olinadi.
+ * takrorlanmasligi kerak. Qo'shma son (43-44) butun oralig'ini band qiladi, ya'ni
+ * o'sha yilda alohida 43- yoki 44-son ham, 44-45 qo'shma soni ham bo'lishi mumkin emas.
+ * Sana 'YYYY-MM-DD' ko'rinishida UTC yarim tunda saqlanadi, shuning uchun yil
+ * chegarasi ham UTC bo'yicha olinadi.
  */
-async function assertNumberFreeInYear(number: number, date: Date, excludeId?: string) {
+async function assertNumberFreeInYear(number: number, numberEnd: number | null, date: Date, excludeId?: string) {
+  if (numberEnd !== null && numberEnd <= number) {
+    throw new ApiError(400, `Qo'shma sonning oxirgi raqami (${numberEnd}) birinchisidan (${number}) katta bo'lishi kerak`);
+  }
+
   const year = date.getUTCFullYear();
-  const clash = await prisma.issue.findFirst({
+  const sameYear = await prisma.issue.findMany({
     where: {
-      number,
       date: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) },
       ...(excludeId ? { id: { not: excludeId } } : {}),
     },
+    select: { id: true, number: true, numberEnd: true },
   });
+
+  const end = numberEnd ?? number;
+  const clash = sameYear.find((i) => i.number <= end && (i.numberEnd ?? i.number) >= number);
   if (clash) {
-    throw new ApiError(409, `${year}-yilda ${number}-son allaqachon mavjud (buyurtma raqami: ${clash.id})`);
+    throw new ApiError(
+      409,
+      `${year}-yilda ${formatNumber(clash.number, clash.numberEnd)}-son allaqachon mavjud (buyurtma raqami: ${clash.id})`
+    );
   }
 }
 
@@ -122,7 +138,7 @@ router.post(
     if (await prisma.issue.findUnique({ where: { id: data.id } })) {
       throw new ApiError(409, `Buyurtma raqami ${data.id} bo'lgan son allaqachon mavjud`);
     }
-    await assertNumberFreeInYear(data.number, date);
+    await assertNumberFreeInYear(data.number, data.numberEnd ?? null, date);
     const issue = await prisma.issue.create({ data: { ...data, date } });
     res.status(201).json(serializeIssue(issue));
   })
@@ -140,9 +156,10 @@ router.put(
     const existing = await prisma.issue.findUnique({ where: { id: req.params.id } });
     if (!existing) throw new NotFoundError('Son topilmadi');
 
-    if (data.number !== undefined || data.date !== undefined) {
+    if (data.number !== undefined || data.numberEnd !== undefined || data.date !== undefined) {
       await assertNumberFreeInYear(
         data.number ?? existing.number,
+        data.numberEnd !== undefined ? data.numberEnd : existing.numberEnd,
         data.date ? new Date(data.date) : existing.date,
         req.params.id
       );

@@ -34,6 +34,7 @@ export interface NewsItem {
 export interface Issue {
   id: string;        // gazeta buyurtma raqami, masalan "8043"
   number: number;    // son tartib raqami, masalan 25
+  numberEnd?: number; // qo'shma son (43-44) bo'lsa — oxirgi raqam
   date: string;       // "YYYY-MM-DD"
   pages: number;
   fileSize: string;   // "4.2 MB"

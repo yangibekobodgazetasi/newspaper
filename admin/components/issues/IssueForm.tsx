@@ -14,6 +14,7 @@ import FormGrid from '@/components/ui/FormGrid';
 import Card from '@/components/ui/Card';
 import ImagePicker from '@/components/media/ImagePicker';
 import PdfPicker from './PdfPicker';
+import { formatIssueNumber, parseIssueNumber } from '@/lib/issues';
 import styles from './IssueForm.module.scss';
 
 interface IssueFormProps {
@@ -21,7 +22,11 @@ interface IssueFormProps {
 }
 
 const RULES = {
-  number: { required: true },
+  number: {
+    required: true,
+    pattern: /^\s*\d+\s*(?:[-–—]\s*\d+\s*)?$/,
+    message: 'Raqam kiriting, qo\'shma son uchun esa "43-44" ko\'rinishida.',
+  },
   date: { required: true },
   pages: { required: true },
   fileSize: { required: true },
@@ -53,8 +58,17 @@ export default function IssueForm({ initial }: IssueFormProps) {
     setLoading(true);
 
     const form = new FormData(e.currentTarget);
+    const parsed = parseIssueNumber(String(form.get('number') || ''));
+    if (!parsed) {
+      setError("Qo'shma sonning ikkinchi raqami birinchisidan katta bo'lishi kerak (masalan, 43-44).");
+      setLoading(false);
+      return;
+    }
     const payload = {
-      number: Number(form.get('number')),
+      // Qo'shma son: "43-44" -> number 43, numberEnd 44. Oddiy son uchun `null`
+      // yuboriladi — tahrirlashda qo'shma sonni oddiyga qaytarish ham shunday ishlaydi.
+      number: parsed.number,
+      numberEnd: parsed.numberEnd,
       date: String(form.get('date')),
       pages: Number(form.get('pages')),
       fileSize: String(form.get('fileSize')),
@@ -94,11 +108,16 @@ export default function IssueForm({ initial }: IssueFormProps) {
               onChange={() => clearError('id')}
             />
           </FormField>
-          <FormField label="Son tartib raqami" required error={errors.number}>
+          <FormField
+            label="Son tartib raqami"
+            required
+            hint={'Qo\'shma son bo\'lsa: "43-44"'}
+            error={errors.number}
+          >
             <Input
               name="number"
-              type="number"
-              defaultValue={initial?.number}
+              defaultValue={initial ? formatIssueNumber(initial) : undefined}
+              placeholder="45 yoki 43-44"
               invalid={!!errors.number}
               onChange={() => clearError('number')}
             />

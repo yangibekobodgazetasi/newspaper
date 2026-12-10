@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { api } from '@/lib/api';
+import { formatIssueNumber } from '@/lib/issues';
 import type { Issue } from '@/types';
 import PageHeader from '@/components/ui/PageHeader';
 import IssueForm from '@/components/issues/IssueForm';
@@ -29,7 +30,7 @@ function EditIssuePageInner() {
 
   return (
     <div>
-      <PageHeader title="Sonni tahrirlash" description={`№${item.number} (${item.id})`} />
+      <PageHeader title="Sonni tahrirlash" description={`№${formatIssueNumber(item)} (${item.id})`} />
       <IssueForm initial={item} />
     </div>
   );

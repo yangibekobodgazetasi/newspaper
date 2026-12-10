@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SectionHead from '@/components/ui/SectionHead';
 import { resolveImageUrl } from '@/lib/api';
+import { formatIssueNumber } from '@/lib/issueNumber';
 import type { HomePromo, Issue } from '@/types';
 import styles from './ArchiveStrip.module.scss';
 
@@ -48,7 +49,7 @@ export default function ArchiveStrip({ issues, promo }: ArchiveStripProps) {
                     className={styles.cover}
                     style={cover ? { backgroundImage: `url(${cover})` } : undefined}
                   />
-                  <div className={styles.num}>№{issue.number}</div>
+                  <div className={styles.num}>№{formatIssueNumber(issue)}</div>
                   <div className={styles.d}>{formatShort(issue.date)}</div>
                 </Link>
               );

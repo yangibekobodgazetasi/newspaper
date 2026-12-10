@@ -71,6 +71,8 @@ export interface NewsItem {
 export interface Issue {
   id: string;
   number: number;
+  /** Qo'shma son (43-44) bo'lsa — oxirgi raqam */
+  numberEnd?: number;
   date: string;
   pages: number;
   fileSize: string;

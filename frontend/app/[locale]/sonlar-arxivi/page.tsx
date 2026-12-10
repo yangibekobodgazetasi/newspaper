@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import IssueCard from '@/components/cards/IssueCard';
 import { getAllIssues } from '@/lib/issues';
+import { countIssueNumbers } from '@/lib/issueNumber';
 import { buildMetadata } from '@/lib/seo';
 import type { Issue } from '@/types';
 import styles from './page.module.scss';
@@ -55,7 +56,7 @@ export default async function IssuesArchivePage(props: IssuesArchivePageProps) {
           <details key={year} className={styles.yearBlock}>
             <summary className={styles.yearSummary}>
               <h2 className={styles.year}>{t('issues.yearHeading', { year })}</h2>
-              <span className={styles.yearCount}>{t('issues.yearCount', { count: yearIssues.length })}</span>
+              <span className={styles.yearCount}>{t('issues.yearCount', { count: countIssueNumbers(yearIssues) })}</span>
               <span className={styles.chevron} aria-hidden="true" />
             </summary>
             {yearIssues.length > 0 ? (

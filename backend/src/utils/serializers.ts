@@ -47,6 +47,8 @@ export function serializeIssue(issue: Issue) {
   return {
     id: issue.id,
     number: issue.number,
+    // Qo'shma son (43-44) uchun oxirgi raqam; oddiy sonda maydon umuman bo'lmaydi.
+    numberEnd: issue.numberEnd ?? undefined,
     date: toDateOnly(issue.date),
     pages: issue.pages,
     fileSize: issue.fileSize,

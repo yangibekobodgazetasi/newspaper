@@ -5,6 +5,7 @@ import Button from '@/components/ui/Button';
 import { resolveImageUrl, resolveUploadUrl } from '@/lib/api';
 import { formatLocalizedDate } from '@/lib/date';
 import type { Issue } from '@/types';
+import { formatIssueNumber } from '@/lib/issueNumber';
 import styles from './IssueCard.module.scss';
 
 interface IssueCardProps {
@@ -26,7 +27,7 @@ export default function IssueCard({ issue, compact = false }: IssueCardProps) {
     return (
       <Link href={`/sonlar-arxivi/${issue.id}`} className={`${styles.card} ${styles.compact}`}>
         {coverEl}
-        <h3 className={styles.number}>№{issue.number}</h3>
+        <h3 className={styles.number}>№{formatIssueNumber(issue)}</h3>
         <span className={styles.date}>{formatShort(issue.date)}</span>
       </Link>
     );
@@ -39,7 +40,7 @@ export default function IssueCard({ issue, compact = false }: IssueCardProps) {
         <span className={styles.badge}>{t('newBadge')}</span>
       </div>
       {coverEl}
-      <h3 className={styles.number}>№{issue.number} ({issue.id})</h3>
+      <h3 className={styles.number}>№{formatIssueNumber(issue)} ({issue.id})</h3>
       <p className={styles.info}>
         {formatLocalizedDate(issue.date, locale)} · {t('pagesAndSize', { pages: issue.pages, fileSize: issue.fileSize })}
       </p>

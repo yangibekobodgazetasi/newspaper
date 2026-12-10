@@ -181,6 +181,8 @@ model Issue {
   // ichida takrorlanmasligi kerak (bu tekshiruv admin/issues.routes.ts da).
   // Global `@unique` bo'lganda 2025-yilgi 25-son 2026-yilgi 25-son bilan to'qnashardi.
   number     Int
+  // Qo'shma son (masalan 43-44) bo'lsa — oxirgi raqam (44). Oddiy sonda bo'sh.
+  numberEnd  Int?
   date       DateTime
   pages      Int
   fileSize   String

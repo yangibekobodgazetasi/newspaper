@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Pencil, Trash2, Download, AlertTriangle, ChevronDown } from 'lucide-react';
 import { api } from '@/lib/api';
+import { countIssueNumbers, formatIssueNumber } from '@/lib/issues';
 import { useToast } from '@/components/ui/Toast';
 import { resolveBackendUrl } from '@/lib/media';
 import type { Issue, Paginated } from '@/types';
@@ -83,14 +84,14 @@ function IssuesListPageInner() {
             <summary className={styles.yearSummary}>
               <ChevronDown size={18} className={styles.chevron} />
               <h2 className={styles.year}>{year}-yil</h2>
-              <span className={styles.count}>{byYear[year].length} ta son</span>
+              <span className={styles.count}>{countIssueNumbers(byYear[year])} ta son</span>
             </summary>
         <DataTable
           keyField="id"
           emptyText="Bu yil uchun sonlar hali qo'shilmagan"
           rows={byYear[year]}
           columns={[
-            { header: 'Raqam', render: (i) => `№${i.number} (${i.id})` },
+            { header: 'Raqam', render: (i) => `№${formatIssueNumber(i)} (${i.id})` },
             { header: 'Sana', render: (i) => i.date },
             { header: 'Sahifa', render: (i) => i.pages },
             { header: 'Hajm', render: (i) => i.fileSize },
@@ -130,7 +131,7 @@ function IssuesListPageInner() {
       <ConfirmDialog
         open={!!toDelete}
         title="Sonni o'chirish"
-        description={toDelete ? `№${toDelete.number} (${toDelete.id}) o'chirilsinmi?` : ''}
+        description={toDelete ? `№${formatIssueNumber(toDelete)} (${toDelete.id}) o'chirilsinmi?` : ''}
         onConfirm={handleDelete}
         onCancel={() => setToDelete(null)}
         loading={deleting}
